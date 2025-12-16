@@ -1,0 +1,23 @@
+# Courier Modülü Overview
+
+- Kurye varlıkları globaldir (tenant_id içermez); tenant-kurye ilişkisi `courier_tenant` pivotu ile yönetilir. Süper admin tüm kuryeleri yönetir, tenant yalnızca ilişkilendirildiği kuryeleri görür.
+- Şemalar:
+  - `couriers`: kimlik/iletişim, araç, çalışma tipi, durum/online/workflow, ücret/yapılandırma, son konum snapshot, performans alanları.
+  - `courier_tenant`: kurye-tenant ilişkisi, status/is_primary/alias.
+  - `courier_locations`: GPS geçmişi (lat/lng/speed/heading/accuracy/source/recorded_at).
+- Tenancy ve erişim:
+  - Master panel rotaları `master.super_admin` ile korunur; tüm kuryeler yönetilebilir, tenant ilişkilendirme/ayırma yapılır.
+  - Tenant panel rotaları `web, auth, tenant.context, tenant.member`; tenant yalnızca kendi kuryelerini listeler/görür.
+- GPS endpoint ve event:
+  - API: `POST /api/couriers/{courier}/location` -> `courier_locations` kaydı oluşturur, kurye snapshot alanlarını günceller, `CourierLocationUpdated` broadcast event’i tetikler (kanal: `courier.locations`, event adı: `courier.location.updated`).
+- View’lar:
+  - Master: liste, oluştur, düzenle, tenant ilişkilendirme.
+  - Tenant: bağlı kuryeleri listeleme ve detay.
+- AuditLog:
+  - Kurye CRUD (`courier_created`, `courier_updated`, `courier_deleted`)
+  - Tenant ilişkilendirme/ayırma (`courier_tenant_attached`, `courier_tenant_detached`)
+  - Konum güncellemesi event tabanlı; audit isteğe bağlı genişletilebilir.
+- Testler:
+  - Master tarafı CRUD + tenant attach/detach + audit kayıtları.
+  - Tenant erişim: kendi kuryelerini görme, diğer tenant kuryelerine erişememe, guest redirect.
+  - GPS API: konum kaydı, snapshot güncelleme, broadcast event dispatch.

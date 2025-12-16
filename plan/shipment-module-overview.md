@@ -1,0 +1,24 @@
+# Shipment Modülü Overview
+
+- Tenant bağlıdır: `BelongsToTenant` ile scope edilir; tenant rotaları `web, auth, tenant.context, tenant.member`.
+- Şemalar:
+  - `shipments`: tenant_id, customer_id, reference, status (draft→delivered/cancelled/returned), tahmini fiyat (estimated_price, currency), adres snapshotları, current_courier_id, requested_* zamanları, notes/metadata.
+  - `shipment_legs`: multi-leg destek; sequence, from/to type/description, status, leg bazlı courier_id, planlanan/gerçekleşen zamanlar.
+  - `shipment_courier_history`: kurye atama/değişim geçmişi (from/to courier, changed_by, reason).
+- Erişim modeli:
+  - Tenant panel: `/tenant/{tenant}/shipments/...` (CRUD, kurye atama, durum güncelleme). Courier modülüyle entegrasyon: sadece tenant’a bağlı kuryeler atanabilir.
+  - Master tarafı için şimdilik rota yok (MVP tenant odaklı).
+- Kurye ataması ve sayaç:
+  - `shipments.current_courier_id` aktif kurye; tarihçe `shipment_courier_history`.
+  - Atama/değişimde eski kurye `active_task_count` azaltılır (min 0), yeni kurye artırılır.
+- Durum akışı:
+  - `draft → pending_pickup → assigned_to_courier → on_way_to_pickup → at_pickup → picked_up → on_way_to_delivery → at_delivery → delivered/cancelled/returned`
+  - `updateStatus` aksiyonunda audit log `shipment_status_changed`.
+- AuditLog aksiyonları:
+  - `shipment_created`, `shipment_updated`, `shipment_deleted`
+  - `shipment_courier_assigned`
+  - `shipment_status_changed`
+- View’lar:
+  - Tenant index/create/edit/show (detayda bacaklar, kurye atama formu, durum güncelleme, kurye tarihçesi).
+- İleriki adımlar:
+  - Daha zengin multi-leg UI/kurye atama, fiyat motoru entegrasyonu, gerçek zamanlı kurye konumuna göre SLA takibi.

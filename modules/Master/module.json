@@ -1,0 +1,6 @@
+{
+    "name": "Master",
+    "slug": "master",
+    "version": "1.0.0",
+    "description": "Core management module for the courier platform."
+}
